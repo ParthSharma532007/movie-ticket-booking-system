@@ -62,6 +62,7 @@ npm start
 3. Set env var:
    - `REACT_APP_API_BASE_URL` to your Render backend URL
 4. Deploy.
+5. If Vercel asks for routing, use the included `frontend/vercel.json` rewrite so refreshes work on deep links.
 
 ## 6. Important for login session cookies
 
@@ -71,3 +72,4 @@ Make sure:
 - Frontend calls backend with `credentials: 'include'` (already implemented).
 - Backend CORS `FRONTEND_ORIGIN` matches your frontend domain exactly.
 - Backend runs with `NODE_ENV=production`.
+- Backend `FRONTEND_ORIGIN` must match your Vercel domain exactly, for example `https://movie-ticket-booking-system.vercel.app`.
