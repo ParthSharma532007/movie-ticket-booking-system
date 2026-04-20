@@ -19,8 +19,6 @@ import { LEGAL_CONTENT } from './constants/legalContent';
 import { ALL_CITIES, POPULAR_CITIES } from './constants/cities';
 import { readJsonResponse } from './utils/readJsonResponse';
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000';
-
 function App() {
   const [movies, setMovies] = useState([]);
   const [view, setView] = useState('home'); // home, cinema, seats, payment
@@ -83,7 +81,7 @@ function App() {
 
     async function loadSessionUser() {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+        const res = await fetch('http://localhost:5000/api/auth/me', {
           credentials: 'include',
         });
 
@@ -113,7 +111,7 @@ function App() {
   useEffect(() => {
     async function fetchMovies() {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/movies`, { cache: 'no-store' });
+        const res = await fetch('http://localhost:5000/api/movies', { cache: 'no-store' });
         if (!res.ok) throw new Error('Failed to load movies');
         const data = await res.json();
         setMovies(data);
@@ -173,7 +171,7 @@ function App() {
       throw new Error('Please select showtime and at least 1 available seat.');
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/book`, {
+    const res = await fetch('http://localhost:5000/api/book', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -193,7 +191,7 @@ function App() {
     }
 
     try {
-      const refreshed = await fetch(`${API_BASE_URL}/api/movies`, { cache: 'no-store' });
+      const refreshed = await fetch('http://localhost:5000/api/movies', { cache: 'no-store' });
       if (refreshed.ok) {
         setMovies(await refreshed.json());
       }
@@ -207,7 +205,7 @@ function App() {
   };
 
   const handleSignIn = async (credentials) => {
-    const res = await fetch(`${API_BASE_URL}/api/auth/signin`, {
+    const res = await fetch('http://localhost:5000/api/auth/signin', {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -235,7 +233,7 @@ function App() {
   };
 
   const handleSignOut = async () => {
-    await fetch(`${API_BASE_URL}/api/auth/signout`, {
+    await fetch('http://localhost:5000/api/auth/signout', {
       method: 'POST',
       credentials: 'include',
     });

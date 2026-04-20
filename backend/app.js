@@ -10,27 +10,13 @@ const notFoundHandler = require('./middleware/notFoundHandler');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
-const frontendOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-const isProduction = process.env.NODE_ENV === 'production';
+const frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
 
 configurePassport(passport);
 
-if (isProduction) {
-  app.set('trust proxy', 1);
-}
-
 app.use(
   cors({
-    origin(origin, callback) {
-      if (!origin || frontendOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      return callback(new Error('CORS: origin not allowed'));
-    },
+    origin: frontendOrigin,
     credentials: true,
   })
 );
@@ -43,8 +29,8 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      sameSite: isProduction ? 'none' : 'lax',
-      secure: isProduction,
+      sameSite: 'lax',
+      secure: false,
     },
   })
 );

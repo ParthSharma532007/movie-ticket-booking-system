@@ -1,44 +1,24 @@
-const mongoose = require('mongoose');
+const usersByEmail = new Map();
 
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-const userSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    passwordHash: {
-      type: String,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
+function findUserByEmail(email) {
+  return usersByEmail.get(normalizeEmail(email));
+}
 
-userSchema.statics.findByEmail = function findByEmail(email) {
-  return this.findOne({ email: normalizeEmail(email) });
-};
-
-userSchema.statics.createUser = function createUser({ name, email, passwordHash }) {
-  return this.create({
+function createUser({ name, email, passwordHash }) {
+  const normalizedEmail = normalizeEmail(email);
+  const user = {
     name: String(name || '').trim(),
-    email: normalizeEmail(email),
+    email: normalizedEmail,
     passwordHash,
-  });
-};
+  };
+
+  usersByEmail.set(normalizedEmail, user);
+  return user;
+}
 
 function toSessionUser(user) {
   return {
@@ -47,10 +27,9 @@ function toSessionUser(user) {
   };
 }
 
-const User = mongoose.models.User || mongoose.model('User', userSchema);
-
 module.exports = {
-  User,
   normalizeEmail,
+  findUserByEmail,
+  createUser,
   toSessionUser,
 };
